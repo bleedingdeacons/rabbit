@@ -6,7 +6,7 @@
 ![PHPStan](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fbleedingdeacons%2Frabbit%2Fmain%2Fphpstan.neon.dist&query=%24.parameters.level&label=PHPStan&prefix=level%20&color=brightgreen)
 ![PHPCS](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fbleedingdeacons%2Frabbit%2Fmain%2F.phpcs.xml.dist&query=%2Fruleset%2Frule%5B1%5D%2F%40ref&label=PHPCS&color=brightgreen)
 ![Version](https://img.shields.io/github/v/tag/bleedingdeacons/rabbit?label=version&color=blue)
-![PHP](https://img.shields.io/badge/php-8.4%2B-777bb4)
+![PHP](https://img.shields.io/badge/php-8.6%2B-777bb4)
 ![Licence](https://img.shields.io/badge/licence-MIT%20(Modified)-green)
 
 Outbound-messaging contracts for sending to **Unity** members. **A Composer library, not a WordPress plugin** — it is never activated. [WhatsApp](https://github.com/bleedingdeacons/whatsapp) (the driver for Meta's WhatsApp Business Cloud API) `require`s it, and it is loaded by WhatsApp's own Composer autoloader.
@@ -90,7 +90,7 @@ Roles are `rabbit_operator`, `rabbit_sender` and `rabbit_viewer`; administrators
 ## Requirements
 
 - WordPress 6.1+
-- PHP 8.4+
+- PHP 8.6+
 - Unity and Scrutiny, for `MemberMessenger`
 
 ## Testing
