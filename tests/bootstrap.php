@@ -10,11 +10,6 @@ declare(strict_types=1);
  * anything below that defines WordPress functions of its own must stay after
  * the Bootstrap::load() call, not before it.
  *
- * Not loaded here: the `sentinel` stub group. Rabbit\Logger\HasLogger is
- * written to no-op when wp_log() is absent — the shared logger mu-plugin is
- * Sentinel's, and Rabbit does not depend on it — and that is the branch these
- * tests run.
- *
  * What is not WordPress still has to be arranged here: the cross-plugin
  * interfaces Rabbit type-hints (Unity's Member/MemberRepository and Scrutiny's
  * AuditLogger) belong to sibling plugins that are not installed in the test
@@ -27,6 +22,14 @@ use BleedingDeacons\WpMocks\WpState;
 require_once __DIR__ . '/../vendor/autoload.php';
 
 Bootstrap::load(['wordpress']);
+
+// What the code under test logs is kept in WpState::$logs, as [channel, level,
+// message, context], and emptied before each test.
+\Scribe\LoggerRegistry::bind(new \Scribe\CallbackProvider(
+    static function (string $channel, string $level, string $message, array $context): void {
+        WpState::$logs[] = [$channel, $level, $message, $context];
+    }
+));
 
 // Makes plugins_url()/plugin_dir_url() answer with Rabbit's own path.
 WpState::$pluginSlug = 'rabbit';
