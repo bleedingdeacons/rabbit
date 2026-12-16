@@ -10,6 +10,8 @@ if (!defined('ABSPATH')) {
 
 use Rabbit\Transport\Interfaces\HttpTransport;
 use Rabbit\Transport\Interfaces\TransportException;
+use Scribe\Logger;
+use Scribe\LoggerRegistry;
 
 /**
  * WordPress HTTP API implementation of Rabbit's {@see HttpTransport}.
@@ -92,21 +94,13 @@ final class WpHttpTransport implements HttpTransport
     }
 
     /**
-     * Resolve the Sentinel channel for this instance's HTTP logging.
-     * When a per-instance {@see $logChannel} override was supplied we
-     * use it (so the line is attributed to the owning plugin); without
-     * one we defer to the trait's default class-name channel. Returns
-     * null when no logger is available, so callers stay null-safe.
+     * The channel for this instance's HTTP logging: the {@see $logChannel}
+     * it was given, so the line is attributed to the owning plugin, or the
+     * trait's default class-name channel.
      */
-    private function channel(): ?\Sentinel_Log_Channel
+    private function channel(): Logger
     {
-        if ($this->logChannel === '') {
-            return self::log();
-        }
-        if (!function_exists('wp_log')) {
-            return null;
-        }
-        return wp_log($this->logChannel);
+        return LoggerRegistry::channel($this->logChannel !== '' ? $this->logChannel : static::logChannel());
     }
 
     /**
@@ -139,7 +133,7 @@ final class WpHttpTransport implements HttpTransport
         // and personal data, so they are deliberately kept out of the log
         // context. Only the method, URL, byte count and the *names* of
         // the cookies being replayed are recorded — never values.
-        $this->channel()?->debug('HTTP request', [
+        $this->channel()->debug('HTTP request', [
             'method' => strtoupper($method),
             'url' => $url,
             'body_bytes' => strlen($body),
@@ -152,7 +146,7 @@ final class WpHttpTransport implements HttpTransport
             // Network-layer failure — DNS, TLS, timeout, refused. The
             // WP_Error code (e.g. 'http_request_failed') is preserved
             // in the message so the operator gets a usable diagnostic.
-            $this->channel()?->error('HTTP request failed at the network layer', [
+            $this->channel()->error('HTTP request failed at the network layer', [
                 'method' => strtoupper($method),
                 'url' => $url,
                 'error' => $response->get_error_message(),
@@ -172,7 +166,7 @@ final class WpHttpTransport implements HttpTransport
         $responseBody = (string) wp_remote_retrieve_body($response);
         $normalisedHeaders = $this->normaliseResponseHeaders($response);
 
-        $this->channel()?->debug('HTTP response', [
+        $this->channel()->debug('HTTP response', [
             'method' => strtoupper($method),
             'url' => $url,
             'status' => $status,
